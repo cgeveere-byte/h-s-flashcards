@@ -1,0 +1,26 @@
+{
+  "cards": [
+    {
+      "id": "1",
+      "enabled": true,
+      "front": "What is the capital of France?",
+      "back": "Paris",
+      "frontImage": "",
+      "backImage": "",
+      "frontSeconds": 5,
+      "backSeconds": 5,
+      "updated": "2026-12-12T19:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "enabled": true,
+      "front": "2 + 2",
+      "back": "4",
+      "frontImage": "",
+      "backImage": "",
+      "frontSeconds": 5,
+      "backSeconds": 5,
+      "updated": "2026-12-12T19:00:00.000Z"
+    }
+  ]
+}

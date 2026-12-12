@@ -1,0 +1,218 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { hostFrameStyle } from './host-style';
+
+const VERSION = '1.0.0';
+const CACHE_PREFIX = 'hs-flashcards:';
+
+function formatUpdated(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const mon = d.getMonth() + 1;
+  const day = d.getDate();
+  return `${hh}:${mm}, ${mon}/${day}`;
+}
+
+function readCache(key) {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(key, value) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value));
+  } catch {}
+}
+
+async function loadJson(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`${res.status}`);
+  return res.json();
+}
+
+export default function Flashcards({ config = {}, style = {} }) {
+  const {
+    title = 'Flashcards',
+    groupFilter = '',
+    pollSeconds = 30,
+    defaultFrontSeconds = 5,
+    defaultBackSeconds = 5,
+    cardColor = '#fef08a',
+    textColor = '#1c1917',
+    fontSize = 1.1,
+    showUpdated = true,
+    dataBase = '',
+  } = config;
+
+  const base = String(dataBase || '').replace(/\/$/, '');
+  const groupsUrl = base ? `${base}/groups/index.json` : './groups/index.json';
+
+  const [sides, setSides] = useState([]);
+  const [index, setIndex] = useState(0);
+  const [error, setError] = useState(null);
+  const [lastLoad, setLastLoad] = useState(null);
+  const started = useRef(Date.now());
+
+  const load = async () => {
+    try {
+      const indexJson = await loadJson(groupsUrl);
+      const names = Array.isArray(indexJson.groups) ? indexJson.groups : [];
+      const wanted = String(groupFilter || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const use = wanted.length ? names.filter((n) => wanted.includes(n)) : names;
+      const next = [];
+      for (const name of use) {
+        const cardUrl = base ? `${base}/groups/${encodeURIComponent(name)}/cards.json` : `./groups/${encodeURIComponent(name)}/cards.json`;
+        const data = await loadJson(cardUrl);
+        const cards = Array.isArray(data.cards) ? data.cards : [];
+        const imgBase = base ? `${base}/groups/${encodeURIComponent(name)}/` : `./groups/${encodeURIComponent(name)}/`;
+        cards.forEach((c) => {
+          if (c && c.enabled === false) return;
+          const frontSec = Number(c.frontSeconds) || Number(defaultFrontSeconds) || 5;
+          const backSec = Number(c.backSeconds) || Number(defaultBackSeconds) || 5;
+          next.push({
+            side: 'front',
+            text: c.front || '',
+            image: c.frontImage ? imgBase + c.frontImage : '',
+            seconds: frontSec,
+            updated: c.updated || '',
+            group: name,
+            id: c.id,
+          });
+          next.push({
+            side: 'back',
+            text: c.back || '',
+            image: c.backImage ? imgBase + c.backImage : '',
+            seconds: backSec,
+            updated: c.updated || '',
+            group: name,
+            id: c.id,
+          });
+        });
+      }
+      setSides(next);
+      setError(null);
+      setLastLoad(new Date());
+      writeCache('sides', next);
+    } catch (e) {
+      setError(String(e.message || e));
+      const cached = readCache('sides');
+      if (cached && cached.length) setSides(cached);
+    }
+  };
+
+  useEffect(() => {
+    const cached = readCache('sides');
+    if (cached && cached.length) setSides(cached);
+    load();
+    if (!pollSeconds) return;
+    const t = setInterval(load, Math.max(5, Number(pollSeconds)) * 1000);
+    return () => clearInterval(t);
+  }, [groupsUrl, groupFilter, pollSeconds]);
+
+  useEffect(() => {
+    if (!sides.length) return;
+    started.current = Date.now();
+  }, [index, sides.length]);
+
+  useEffect(() => {
+    if (sides.length <= 1) return;
+    const current = sides[index] || sides[0];
+    const ms = Math.max(1, Number(current.seconds) || 5) * 1000;
+    const timer = setTimeout(() => {
+      setIndex((i) => (i + 1) % sides.length);
+    }, ms);
+    return () => clearTimeout(timer);
+  }, [index, sides]);
+
+  const current = sides[index] || sides[0];
+  const header = title || 'Flashcards';
+
+  return (
+    <div
+      style={{
+        ...hostFrameStyle(style),
+        padding: '12px 14px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        position: 'relative',
+        height: '100%',
+      }}
+    >
+      <div style={{ fontWeight: 600, fontSize: '1.05em', opacity: 0.9 }}>{header}</div>
+
+      {error && sides.length === 0 && (
+        <div style={{ color: '#f87171', fontSize: '0.9em' }}>{error}</div>
+      )}
+
+      {!current && !error && (
+        <div style={{ opacity: 0.65 }}>No cards. Add a group under groups/.</div>
+      )}
+
+      {current && (
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            background: cardColor || '#fef08a',
+            color: textColor || '#1c1917',
+            borderRadius: 8,
+            padding: '16px 18px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            fontSize: `${Number(fontSize) || 1.1}em`,
+            fontWeight: 500,
+            lineHeight: 1.35,
+            overflow: 'hidden',
+            position: 'relative',
+          }}
+        >
+          {current.image && (
+            <img
+              src={current.image}
+              alt=""
+              style={{ maxWidth: '100%', maxHeight: '45%', objectFit: 'contain', marginBottom: 10, borderRadius: 4 }}
+            />
+          )}
+          <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{current.text}</div>
+          {showUpdated && current.side === 'front' && current.updated && (
+            <div style={{ position: 'absolute', left: 10, bottom: 28, fontSize: 10, opacity: 0.55 }}>
+              {formatUpdated(current.updated)}
+            </div>
+          )}
+          <div
+            style={{
+              position: 'absolute',
+              left: 10,
+              right: 10,
+              bottom: 4,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              fontSize: 10,
+              opacity: 0.45,
+              pointerEvents: 'none',
+            }}
+          >
+            <span>v{VERSION}</span>
+            <span>{current.side === 'front' ? 'Q' : 'A'} {Math.floor(index / 2) + 1}/{Math.max(1, Math.ceil(sides.length / 2))}</span>
+            {lastLoad && <span>{formatUpdated(lastLoad.toISOString())}</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

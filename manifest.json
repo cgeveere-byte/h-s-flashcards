@@ -1,0 +1,95 @@
+{
+  "id": "flashcards",
+  "name": "Flashcards",
+  "version": "1.0.0",
+  "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
+  "author": "You",
+  "license": "MIT",
+  "minAppVersion": "0.18.0",
+  "moduleType": "flashcards",
+  "category": "Personal",
+  "icon": "layers",
+  "defaultConfig": {
+    "title": "Flashcards",
+    "groupFilter": "",
+    "pollSeconds": 30,
+    "defaultFrontSeconds": 5,
+    "defaultBackSeconds": 5,
+    "cardColor": "#fef08a",
+    "textColor": "#1c1917",
+    "fontSize": 1.1,
+    "showUpdated": true,
+    "dataBase": ""
+  },
+  "defaultSize": {
+    "w": 420,
+    "h": 360
+  },
+  "exports": {
+    "component": "default"
+  },
+  "allowedDomains": [],
+  "permissions": ["network"],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "Header title",
+        "default": "Flashcards"
+      },
+      "groupFilter": {
+        "type": "string",
+        "title": "Groups (comma-separated)",
+        "description": "Leave empty to use every group listed in groups/index.json.",
+        "default": ""
+      },
+      "pollSeconds": {
+        "type": "number",
+        "title": "Reload interval (seconds)",
+        "description": "How often to re-read the JSON files. 0 disables auto-reload.",
+        "default": 30,
+        "minimum": 0
+      },
+      "defaultFrontSeconds": {
+        "type": "number",
+        "title": "Default front seconds",
+        "default": 5,
+        "minimum": 1
+      },
+      "defaultBackSeconds": {
+        "type": "number",
+        "title": "Default back seconds",
+        "default": 5,
+        "minimum": 1
+      },
+      "cardColor": {
+        "type": "string",
+        "title": "Card color",
+        "default": "#fef08a"
+      },
+      "textColor": {
+        "type": "string",
+        "title": "Text color",
+        "default": "#1c1917"
+      },
+      "fontSize": {
+        "type": "number",
+        "title": "Font size (em)",
+        "default": 1.1,
+        "minimum": 0.5
+      },
+      "showUpdated": {
+        "type": "boolean",
+        "title": "Show last updated on question",
+        "default": true
+      },
+      "dataBase": {
+        "type": "string",
+        "title": "Data base URL",
+        "description": "Optional. Leave empty to load groups/ next to the plugin. Set a full URL if groups live elsewhere.",
+        "default": ""
+      }
+    }
+  }
+}
