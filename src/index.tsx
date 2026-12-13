@@ -2,15 +2,16 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.9';
+const VERSION = '1.0.10';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function contentScale(text) {
   const n = String(text || '').trim().length;
-  if (n <= 24) return 1.7;
-  if (n <= 60) return 1.35;
-  if (n <= 120) return 1.1;
-  if (n <= 220) return 0.9;
+  if (n <= 8) return 3.2;
+  if (n <= 24) return 2.4;
+  if (n <= 50) return 1.8;
+  if (n <= 100) return 1.25;
+  if (n <= 180) return 1;
   return 0.75;
 }
 
@@ -163,7 +164,7 @@ export default function Flashcards({ config = {}, style = {} }) {
   }, [index, sides]);
 
   const current = sides[index] || sides[0];
-  const header = title || 'Flashcards';
+  const header = String(title || '').trim();
 
   return (
     <div
@@ -177,7 +178,7 @@ export default function Flashcards({ config = {}, style = {} }) {
         height: '100%',
       }}
     >
-      <div style={{ fontWeight: 600, fontSize: '1.05em', opacity: 0.9 }}>{header}</div>
+      {header && <div style={{ fontWeight: 600, fontSize: '1.05em', opacity: 0.9 }}>{header}</div>}
 
       {error && sides.length === 0 && (
         <div style={{ color: '#f87171', fontSize: '0.9em' }}>{error}</div>

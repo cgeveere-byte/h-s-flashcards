@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
   "author": "You",
   "license": "MIT",
@@ -37,6 +37,7 @@
       "title": {
         "type": "string",
         "title": "Header title",
+        "description": "Leave empty to hide the header.",
         "default": "Flashcards"
       },
       "groupFilter": {
