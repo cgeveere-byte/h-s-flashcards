@@ -2,10 +2,16 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const CACHE_PREFIX = 'hs-flashcards:';
 
-function formatUpdated(iso) {
+function pastelFor(id) {
+  let h = 0;
+  const s = String(id || 'card');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const hue = h % 360;
+  return `hsl(${hue}, 70%, 82%)`;
+}
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
@@ -89,6 +95,7 @@ export default function Flashcards({ config = {}, style = {} }) {
           if (c && c.enabled === false) return;
           const frontSec = Number(c.frontSeconds) || Number(defaultFrontSeconds) || 5;
           const backSec = Number(c.backSeconds) || Number(defaultBackSeconds) || 5;
+          const pairColor = pastelFor(c.id || `${name}-${next.length}`);
           next.push({
             side: 'front',
             text: c.front || '',
@@ -97,6 +104,7 @@ export default function Flashcards({ config = {}, style = {} }) {
             updated: c.updated || '',
             group: name,
             id: c.id,
+            color: pairColor,
           });
           next.push({
             side: 'back',
@@ -106,6 +114,7 @@ export default function Flashcards({ config = {}, style = {} }) {
             updated: c.updated || '',
             group: name,
             id: c.id,
+            color: pairColor,
           });
         });
       }
@@ -174,7 +183,7 @@ export default function Flashcards({ config = {}, style = {} }) {
           style={{
             flex: 1,
             minHeight: 0,
-            background: cardColor || '#fef08a',
+            background: current.color || cardColor || '#fef08a',
             color: textColor || '#1c1917',
             borderRadius: 8,
             padding: '16px 18px',
@@ -190,6 +199,9 @@ export default function Flashcards({ config = {}, style = {} }) {
             position: 'relative',
           }}
         >
+          <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
+            {current.side === 'front' ? 'FRONT' : 'BACK'}
+          </div>
           {current.image && (
             <img
               src={current.image}
