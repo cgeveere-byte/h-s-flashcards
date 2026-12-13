@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function formatUpdated(iso) {
@@ -50,8 +50,8 @@ export default function Flashcards({ config = {}, style = {} }) {
     dataBase = '',
   } = config;
 
-  const base = String(dataBase || '').replace(/\/$/, '');
-  const groupsUrl = base ? `${base}/groups/index.json` : './groups/index.json';
+  const base = String(dataBase || '').replace(/\/$/, '') || '/api/plugins/asset/flashcards';
+  const groupsUrl = `${base}/groups/index.json`;
 
   const [sides, setSides] = useState([]);
   const [index, setIndex] = useState(0);
@@ -70,10 +70,10 @@ export default function Flashcards({ config = {}, style = {} }) {
       const use = wanted.length ? names.filter((n) => wanted.includes(n)) : names;
       const next = [];
       for (const name of use) {
-        const cardUrl = base ? `${base}/groups/${encodeURIComponent(name)}/cards.json` : `./groups/${encodeURIComponent(name)}/cards.json`;
+        const cardUrl = `${base}/groups/${encodeURIComponent(name)}/cards.json`;
         const data = await loadJson(cardUrl);
         const cards = Array.isArray(data.cards) ? data.cards : [];
-        const imgBase = base ? `${base}/groups/${encodeURIComponent(name)}/` : `./groups/${encodeURIComponent(name)}/`;
+        const imgBase = `${base}/groups/${encodeURIComponent(name)}/`;
         cards.forEach((c) => {
           if (c && c.enabled === false) return;
           const frontSec = Number(c.frontSeconds) || Number(defaultFrontSeconds) || 5;
