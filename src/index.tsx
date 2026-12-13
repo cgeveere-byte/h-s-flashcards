@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
-const VERSION = '1.0.2';
+const { pluginFetch } = window.__HS_SDK__ || {};
+const VERSION = '1.0.3';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function formatUpdated(iso) {
@@ -31,7 +32,16 @@ function writeCache(key, value) {
 }
 
 async function loadJson(url) {
-  const res = await fetch(url, { cache: 'no-store' });
+  if (pluginFetch) {
+    const res = await pluginFetch('flashcards', {
+      url,
+      method: 'GET',
+      cacheTtlMs: 0,
+    });
+    if (!res.ok) throw new Error(`pluginFetch ${res.status}`);
+    return res.json();
+  }
+  const res = await fetch(url, { cache: 'no-store', credentials: 'include' });
   if (!res.ok) throw new Error(`${res.status}`);
   return res.json();
 }
