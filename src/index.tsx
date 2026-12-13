@@ -2,8 +2,17 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.7';
+const VERSION = '1.0.8';
 const CACHE_PREFIX = 'hs-flashcards:';
+
+function contentScale(text) {
+  const n = String(text || '').trim().length;
+  if (n <= 24) return 1.7;
+  if (n <= 60) return 1.35;
+  if (n <= 120) return 1.1;
+  if (n <= 220) return 0.9;
+  return 0.75;
+}
 
 function pastelFor(id) {
   let h = 0;
@@ -195,7 +204,7 @@ export default function Flashcards({ config = {}, style = {} }) {
             alignItems: 'center',
             justifyContent: 'center',
             textAlign: 'center',
-            fontSize: `${Number(fontSize) || 1.1}em`,
+            fontSize: `${(Number(fontSize) || 1.1) * contentScale(current.text)}em`,
             fontWeight: 500,
             lineHeight: 1.35,
             overflow: 'hidden',
