@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.6';
+const VERSION = '1.0.7';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function pastelFor(id) {
@@ -65,6 +65,7 @@ export default function Flashcards({ config = {}, style = {} }) {
     textColor = '#1c1917',
     fontSize = 1.1,
     showUpdated = true,
+    labelSize = 11,
     dataBase = '',
   } = config;
 
@@ -201,7 +202,7 @@ export default function Flashcards({ config = {}, style = {} }) {
             position: 'relative',
           }}
         >
-          <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
+          <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: Number(labelSize) || 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
             {current.side === 'front' ? 'FRONT' : 'BACK'}
           </div>
           {current.image && (

@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
   "author": "You",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "textColor": "#1c1917",
     "fontSize": 1.1,
     "showUpdated": true,
+    "labelSize": 11,
     "dataBase": ""
   },
   "defaultSize": {
@@ -83,6 +84,12 @@
         "type": "boolean",
         "title": "Show last updated on question",
         "default": true
+      },
+      "labelSize": {
+        "type": "number",
+        "title": "FRONT/BACK label size",
+        "default": 11,
+        "minimum": 8
       },
       "dataBase": {
         "type": "string",
