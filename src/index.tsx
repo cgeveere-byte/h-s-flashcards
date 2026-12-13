@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function formatUpdated(iso) {
