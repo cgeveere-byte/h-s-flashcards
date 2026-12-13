@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function formatUpdated(iso) {
@@ -222,6 +222,21 @@ export default function Flashcards({ config = {}, style = {} }) {
             <span>{current.side === 'front' ? 'Q' : 'A'} {Math.floor(index / 2) + 1}/{Math.max(1, Math.ceil(sides.length / 2))}</span>
             {lastLoad && <span>{formatUpdated(lastLoad.toISOString())}</span>}
           </div>
+          {sides.length > 1 && (
+            <div style={{ position: 'absolute', left: '15%', right: '15%', bottom: 22, height: 3, background: 'rgba(0,0,0,0.15)', borderRadius: 2, overflow: 'hidden' }}>
+              <div
+                key={index}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  background: 'rgba(0,0,0,0.45)',
+                  transformOrigin: 'left center',
+                  animation: `flashBar ${Math.max(1, Number(current.seconds) || 5)}s linear forwards`,
+                }}
+              />
+              <style>{`@keyframes flashBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }`}</style>
+            </div>
+          )}
         </div>
       )}
     </div>
