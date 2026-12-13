@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.8';
+const VERSION = '1.0.9';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function contentScale(text) {
@@ -14,12 +14,9 @@ function contentScale(text) {
   return 0.75;
 }
 
-function pastelFor(id) {
-  let h = 0;
-  const s = String(id || 'card');
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  const hue = h % 360;
-  return `hsl(${hue}, 70%, 82%)`;
+function pastelFor(n) {
+  const hue = Math.round((Number(n) * 137.508) % 360);
+  return `hsl(${hue}, 62%, 80%)`;
 }
 
 function formatUpdated(iso) {
@@ -107,7 +104,7 @@ export default function Flashcards({ config = {}, style = {} }) {
           if (c && c.enabled === false) return;
           const frontSec = Number(c.frontSeconds) || Number(defaultFrontSeconds) || 5;
           const backSec = Number(c.backSeconds) || Number(defaultBackSeconds) || 5;
-          const pairColor = pastelFor(c.id || `${name}-${next.length}`);
+          const pairColor = pastelFor(next.length / 2);
           next.push({
             side: 'front',
             text: c.front || '',

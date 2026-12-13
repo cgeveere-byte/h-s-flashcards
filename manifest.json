@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
   "author": "You",
   "license": "MIT",
