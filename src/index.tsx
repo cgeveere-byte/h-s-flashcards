@@ -12,6 +12,8 @@ function pastelFor(id) {
   const hue = h % 360;
   return `hsl(${hue}, 70%, 82%)`;
 }
+
+function formatUpdated(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
