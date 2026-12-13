@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function formatUpdated(iso) {
@@ -38,11 +38,11 @@ async function loadJson(url) {
       method: 'GET',
       cacheTtlMs: 0,
     });
-    if (!res.ok) throw new Error(`pluginFetch ${res.status}`);
+    if (!res.ok) throw new Error(`pluginFetch ${res.status} ${url}`);
     return res.json();
   }
   const res = await fetch(url, { cache: 'no-store', credentials: 'include' });
-  if (!res.ok) throw new Error(`${res.status}`);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
 }
 
@@ -60,8 +60,8 @@ export default function Flashcards({ config = {}, style = {} }) {
     dataBase = '',
   } = config;
 
-  const base = String(dataBase || '').replace(/\/$/, '') || '/api/plugins/asset/flashcards';
-  const groupsUrl = `${base}/groups/index.json`;
+  const base = String(dataBase || '').replace(/\/$/, '');
+  const groupsUrl = base ? `${base}/groups/index.json` : '';
 
   const [sides, setSides] = useState([]);
   const [index, setIndex] = useState(0);
@@ -71,6 +71,7 @@ export default function Flashcards({ config = {}, style = {} }) {
 
   const load = async () => {
     try {
+      if (!base) throw new Error('Set Data base URL to http://192.168.70.33:8787');
       const indexJson = await loadJson(groupsUrl);
       const names = Array.isArray(indexJson.groups) ? indexJson.groups : [];
       const wanted = String(groupFilter || '')
