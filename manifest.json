@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
   "author": "You",
   "license": "MIT",
@@ -25,6 +25,18 @@
   "defaultSize": {
     "w": 420,
     "h": 360
+  },
+  "defaultStyle": {
+    "borderRadius": 12,
+    "padding": 16,
+    "borderWidth": 1,
+    "borderColor": "rgba(255, 255, 255, 0.15)",
+    "backgroundColor": "rgba(0, 0, 0, 0.4)",
+    "backdropBlur": 12,
+    "shadowSize": 8,
+    "textColor": "#ffffff",
+    "fontSize": 12,
+    "fontFamily": "inter"
   },
   "exports": {
     "component": "default"
