@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.10';
+const VERSION = '1.0.11';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function contentScale(text) {
