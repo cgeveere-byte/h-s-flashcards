@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.11';
+const VERSION = '1.0.12';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function contentScale(text) {
@@ -61,7 +61,7 @@ async function loadJson(url) {
   return res.json();
 }
 
-export default function Flashcards({ config = {}, style = {} }) {
+function Flashcards({ config = {}, style = {} }) {
   const {
     title = 'Flashcards',
     groupFilter = '',
@@ -264,3 +264,17 @@ export default function Flashcards({ config = {}, style = {} }) {
     </div>
   );
 }
+
+export default function FlashcardsPrivacyGate(props: any) {
+  const keep = props?.config?.excludeFromPrivacy === true;
+  return (
+    <div
+      data-plugin-version={VERSION}
+      style={{ display: 'contents' }}
+      {...(keep ? { 'data-hs-privacy-keep': '' } : {})}
+    >
+      <Flashcards {...props} />
+    </div>
+  );
+}
+

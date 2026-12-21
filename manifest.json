@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
   "author": "You",
   "license": "MIT",
@@ -20,7 +20,8 @@
     "fontSize": 1.1,
     "showUpdated": true,
     "labelSize": 11,
-    "dataBase": ""
+    "dataBase": "",
+    "excludeFromPrivacy": false
   },
   "defaultSize": {
     "w": 420,
@@ -41,8 +42,13 @@
   "exports": {
     "component": "default"
   },
-  "allowedDomains": ["*"],
-  "permissions": ["network", "localNetwork"],
+  "allowedDomains": [
+    "*"
+  ],
+  "permissions": [
+    "network",
+    "localNetwork"
+  ],
   "configSchema": {
     "type": "object",
     "properties": {
@@ -109,6 +115,14 @@
         "title": "Data base URL",
         "description": "Optional. Leave empty to load groups/ next to the plugin. Set a full URL if groups live elsewhere.",
         "default": ""
+      },
+      "excludeFromPrivacy": {
+        "type": "boolean",
+        "title": "Exclude from text privacy",
+        "description": "Keep this module's text visible when Text Privacy is hiding the display.",
+        "default": false,
+        "ui:widget": "toggle",
+        "ui:group": "Privacy"
       }
     }
   }
