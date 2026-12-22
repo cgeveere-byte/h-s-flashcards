@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.5';
+const VERSION = '1.1.6';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -328,38 +328,19 @@ function Flashcards({ config = {}, style = {} }) {
           }}
         >
           {current.side === 'back' && (
-            <>
-              <div
-                aria-hidden
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  width: 92,
-                  height: 84,
-                  pointerEvents: 'none',
-                  background: 'rgba(0,0,0,0.26)',
-                  clipPath: 'polygon(100% 0, 14% 7%, 100% 86%)',
-                  transform: 'rotate(3.5deg)',
-                  transformOrigin: '100% 0',
-                }}
-              />
-              <div
-                aria-hidden
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  width: 74,
-                  height: 68,
-                  pointerEvents: 'none',
-                  background: 'linear-gradient(208deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.22) 78%)',
-                  clipPath: 'polygon(100% 0, 9% 16%, 90% 100%)',
-                  transform: 'rotate(-2deg)',
-                  transformOrigin: '100% 0',
-                }}
-              />
-            </>
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                width: 56,
+                height: 56,
+                pointerEvents: 'none',
+                background: 'linear-gradient(225deg, rgba(0,0,0,0.3) 50%, rgba(255,255,255,0.55) 50%)',
+                clipPath: 'polygon(100% 0, 0 0, 100% 100%)',
+              }}
+            />
           )}
           {current.side === 'back' && current.frontLine && (
             <div
@@ -367,7 +348,7 @@ function Flashcards({ config = {}, style = {} }) {
                 position: 'absolute',
                 top: 10,
                 left: 14,
-                right: 96,
+                right: 64,
                 textAlign: 'left',
                 fontSize: 18,
                 fontWeight: 500,
