@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.10';
+const VERSION = '1.1.11';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -358,7 +358,9 @@ function Flashcards({ config = {}, style = {} }) {
                 }}
               >
                 {Array.from({ length: 14 }, (_, row) => (
-                  <div key={row}>{'ANSWER '.repeat(10)}</div>
+                  <div key={row} style={{ transform: `translateX(${row % 2 === 0 ? '0' : '4ch'})` }}>
+                    {'ANSWER '.repeat(10)}
+                  </div>
                 ))}
               </div>
             </div>
