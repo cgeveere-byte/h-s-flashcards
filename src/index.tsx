@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.8';
+const VERSION = '1.1.9';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -349,7 +349,7 @@ function Flashcards({ config = {}, style = {} }) {
                   fontWeight: 900,
                   fontSize: `${4 / Math.max(0.75, contentScale(current.text))}em`,
                   letterSpacing: '0.14em',
-                  lineHeight: 1.55,
+                  lineHeight: 1.15,
                   opacity: 0.07,
                   color: 'inherit',
                   textAlign: 'center',
