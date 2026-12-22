@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.4';
+const VERSION = '1.1.5';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -335,8 +335,8 @@ function Flashcards({ config = {}, style = {} }) {
                   position: 'absolute',
                   top: 0,
                   right: 0,
-                  width: 64,
-                  height: 58,
+                  width: 92,
+                  height: 84,
                   pointerEvents: 'none',
                   background: 'rgba(0,0,0,0.26)',
                   clipPath: 'polygon(100% 0, 14% 7%, 100% 86%)',
@@ -350,8 +350,8 @@ function Flashcards({ config = {}, style = {} }) {
                   position: 'absolute',
                   top: 0,
                   right: 0,
-                  width: 52,
-                  height: 47,
+                  width: 74,
+                  height: 68,
                   pointerEvents: 'none',
                   background: 'linear-gradient(208deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.22) 78%)',
                   clipPath: 'polygon(100% 0, 9% 16%, 90% 100%)',
@@ -365,11 +365,11 @@ function Flashcards({ config = {}, style = {} }) {
             <div
               style={{
                 position: 'absolute',
-                top: 8,
-                left: 12,
-                right: 68,
+                top: 10,
+                left: 14,
+                right: 96,
                 textAlign: 'left',
-                fontSize: 12,
+                fontSize: 18,
                 fontWeight: 500,
                 lineHeight: 1.2,
                 opacity: 0.4,
