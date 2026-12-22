@@ -1,7 +1,7 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
   "author": "You",
   "license": "MIT",
@@ -113,7 +113,7 @@
       "dataBase": {
         "type": "string",
         "title": "Data base URL",
-        "description": "Optional. Leave empty to load groups/ next to the plugin. Set a full URL if groups live elsewhere.",
+        "description": "Leave empty to read groups/ inside this plugin folder. Set a full URL only if the groups live on another server.",
         "default": ""
       },
       "excludeFromPrivacy": {

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.12';
+const VERSION = '1.0.13';
 const CACHE_PREFIX = 'hs-flashcards:';
 
 function contentScale(text) {
@@ -46,8 +46,10 @@ function writeCache(key, value) {
   } catch {}
 }
 
-async function loadJson(url) {
-  if (pluginFetch) {
+const LOCAL_BASE = '/api/plugins/asset/flashcards';
+
+async function loadJson(url, sameOrigin) {
+  if (!sameOrigin && pluginFetch) {
     const res = await pluginFetch('flashcards', {
       url,
       method: 'GET',
@@ -59,6 +61,19 @@ async function loadJson(url) {
   const res = await fetch(url, { cache: 'no-store', credentials: 'include' });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
+}
+
+function resolveBase(dataBase) {
+  const raw = String(dataBase || '').trim().replace(/\/$/, '');
+  if (!raw) return { base: LOCAL_BASE, sameOrigin: true };
+  if (raw.startsWith('/')) return { base: raw, sameOrigin: true };
+  try {
+    const u = new URL(raw, typeof location !== 'undefined' ? location.origin : undefined);
+    if (typeof location !== 'undefined' && u.origin === location.origin) {
+      return { base: (u.pathname + u.search).replace(/\/$/, ''), sameOrigin: true };
+    }
+  } catch {}
+  return { base: raw, sameOrigin: false };
 }
 
 function Flashcards({ config = {}, style = {} }) {
@@ -76,8 +91,8 @@ function Flashcards({ config = {}, style = {} }) {
     dataBase = '',
   } = config;
 
-  const base = String(dataBase || '').replace(/\/$/, '');
-  const groupsUrl = base ? `${base}/groups/index.json` : '';
+  const { base, sameOrigin } = resolveBase(dataBase);
+  const groupsUrl = `${base}/groups/index.json`;
 
   const [sides, setSides] = useState([]);
   const [index, setIndex] = useState(0);
@@ -87,8 +102,7 @@ function Flashcards({ config = {}, style = {} }) {
 
   const load = async () => {
     try {
-      if (!base) throw new Error('Set Data base URL to http://192.168.70.33:8787');
-      const indexJson = await loadJson(groupsUrl);
+      const indexJson = await loadJson(groupsUrl, sameOrigin);
       const names = Array.isArray(indexJson.groups) ? indexJson.groups : [];
       const wanted = String(groupFilter || '')
         .split(',')
@@ -98,7 +112,7 @@ function Flashcards({ config = {}, style = {} }) {
       const next = [];
       for (const name of use) {
         const cardUrl = `${base}/groups/${encodeURIComponent(name)}/cards.json`;
-        const data = await loadJson(cardUrl);
+        const data = await loadJson(cardUrl, sameOrigin);
         const cards = Array.isArray(data.cards) ? data.cards : [];
         const imgBase = `${base}/groups/${encodeURIComponent(name)}/`;
         cards.forEach((c) => {
@@ -146,7 +160,7 @@ function Flashcards({ config = {}, style = {} }) {
     if (!pollSeconds) return;
     const t = setInterval(load, Math.max(5, Number(pollSeconds)) * 1000);
     return () => clearInterval(t);
-  }, [groupsUrl, groupFilter, pollSeconds]);
+  }, [groupsUrl, sameOrigin, groupFilter, pollSeconds]);
 
   useEffect(() => {
     if (!sides.length) return;
@@ -180,8 +194,8 @@ function Flashcards({ config = {}, style = {} }) {
     >
       {header && <div style={{ fontWeight: 600, fontSize: '1.05em', opacity: 0.9 }}>{header}</div>}
 
-      {error && sides.length === 0 && (
-        <div style={{ color: '#f87171', fontSize: '0.9em' }}>{error}</div>
+      {error && (
+        <div style={{ color: '#f87171', fontSize: '0.85em', lineHeight: 1.3 }}>{error}</div>
       )}
 
       {!current && !error && (
