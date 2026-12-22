@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -321,6 +321,21 @@ function Flashcards({ config = {}, style = {} }) {
             position: 'relative',
           }}
         >
+          {current.side === 'back' && (
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                width: 36,
+                height: 36,
+                pointerEvents: 'none',
+                background: 'linear-gradient(225deg, rgba(0,0,0,0.28) 50%, rgba(255,255,255,0.5) 50%)',
+                clipPath: 'polygon(100% 0, 0 0, 100% 100%)',
+              }}
+            />
+          )}
           <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: Number(labelSize) || 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
             {current.side === 'front' ? 'FRONT' : 'BACK'}
           </div>
