@@ -1,8 +1,8 @@
 {
   "id": "flashcards",
   "name": "Flashcards",
-  "version": "1.0.13",
-  "description": "Rotating question and answer flashcards. Groups are folders with a cards.json.",
+  "version": "1.1.0",
+  "description": "Rotating question and answer flashcards from a TickTick note.",
   "author": "You",
   "license": "MIT",
   "minAppVersion": "0.18.0",
@@ -11,8 +11,9 @@
   "icon": "layers",
   "defaultConfig": {
     "title": "Flashcards",
+    "noteTitle": "Flashcards",
     "groupFilter": "",
-    "pollSeconds": 30,
+    "pollSeconds": 60,
     "defaultFrontSeconds": 5,
     "defaultBackSeconds": 5,
     "cardColor": "#fef08a",
@@ -20,7 +21,6 @@
     "fontSize": 1.1,
     "showUpdated": true,
     "labelSize": 11,
-    "dataBase": "",
     "excludeFromPrivacy": false
   },
   "defaultSize": {
@@ -58,17 +58,23 @@
         "description": "Leave empty to hide the header.",
         "default": "Flashcards"
       },
+      "noteTitle": {
+        "type": "string",
+        "title": "TickTick note title",
+        "description": "Note in the Notes list. Edit cards there.",
+        "default": "Flashcards"
+      },
       "groupFilter": {
         "type": "string",
         "title": "Groups (comma-separated)",
-        "description": "Leave empty to use every group listed in groups/index.json.",
+        "description": "Leave empty for every card. Matches ## headings in the note.",
         "default": ""
       },
       "pollSeconds": {
         "type": "number",
         "title": "Reload interval (seconds)",
-        "description": "How often to re-read the JSON files. 0 disables auto-reload.",
-        "default": 30,
+        "description": "How often to re-read the TickTick note. 0 disables auto-reload.",
+        "default": 60,
         "minimum": 0
       },
       "defaultFrontSeconds": {
@@ -101,7 +107,7 @@
       },
       "showUpdated": {
         "type": "boolean",
-        "title": "Show last updated on question",
+        "title": "Show group name on question",
         "default": true
       },
       "labelSize": {
@@ -109,12 +115,6 @@
         "title": "FRONT/BACK label size",
         "default": 11,
         "minimum": 8
-      },
-      "dataBase": {
-        "type": "string",
-        "title": "Data base URL",
-        "description": "Leave empty to read groups/ inside this plugin folder. Set a full URL only if the groups live on another server.",
-        "default": ""
       },
       "excludeFromPrivacy": {
         "type": "boolean",

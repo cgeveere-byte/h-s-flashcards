@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
-const { pluginFetch } = window.__HS_SDK__ || {};
-const VERSION = '1.0.13';
+const { pluginFetch } = (window as any).__HS_SDK__ || {};
+const VERSION = '1.1.0';
 const CACHE_PREFIX = 'hs-flashcards:';
+const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
+const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
 
 function contentScale(text) {
   const n = String(text || '').trim().length;
@@ -46,41 +48,149 @@ function writeCache(key, value) {
   } catch {}
 }
 
-const LOCAL_BASE = '/api/plugins/asset/flashcards';
-
-async function loadJson(url, sameOrigin) {
-  if (!sameOrigin && pluginFetch) {
-    const res = await pluginFetch('flashcards', {
-      url,
-      method: 'GET',
-      cacheTtlMs: 0,
-    });
-    if (!res.ok) throw new Error(`pluginFetch ${res.status} ${url}`);
-    return res.json();
-  }
-  const res = await fetch(url, { cache: 'no-store', credentials: 'include' });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+function parseTiming(raw) {
+  const m = String(raw || '').match(/(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?))?/);
+  if (!m) return null;
+  return { front: Number(m[1]), back: m[2] ? Number(m[2]) : Number(m[1]) };
 }
 
-function resolveBase(dataBase) {
-  const raw = String(dataBase || '').trim().replace(/\/$/, '');
-  if (!raw) return { base: LOCAL_BASE, sameOrigin: true };
-  if (raw.startsWith('/')) return { base: raw, sameOrigin: true };
-  try {
-    const u = new URL(raw, typeof location !== 'undefined' ? location.origin : undefined);
-    if (typeof location !== 'undefined' && u.origin === location.origin) {
-      return { base: (u.pathname + u.search).replace(/\/$/, ''), sameOrigin: true };
+// Note format, one card per Q/A pair. Blank lines are optional.
+//   # comments are ignored
+//   ## Group name
+//   Q: question          (or Q[5/8]: to set front/back seconds)
+//   A: answer
+//   T: 5/8               optional timing if not set on the Q line
+//   xQ: ...              disabled card, skipped
+// Extra lines under Q or A are appended, so a side can be more than one line.
+export function parseCards(raw, defaults) {
+  const frontDefault = Number(defaults?.front) || 5;
+  const backDefault = Number(defaults?.back) || 5;
+  const lines = String(raw || '').replace(/\r/g, '').split('\n');
+  const cards = [];
+  let group = '';
+  let current = null;
+
+  const flush = () => {
+    if (!current || current.disabled) {
+      current = null;
+      return;
     }
+    const front = String(current.front || '').trim();
+    const back = String(current.back || '').trim();
+    if (!front || !back) {
+      current = null;
+      return;
+    }
+    cards.push({
+      front,
+      back,
+      frontSeconds: current.frontSeconds || frontDefault,
+      backSeconds: current.backSeconds || backDefault,
+      group: current.group || '',
+    });
+    current = null;
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('##')) {
+      flush();
+      group = trimmed.replace(/^##\s*/, '').trim();
+      continue;
+    }
+    if (trimmed.startsWith('#')) continue;
+
+    const disabled = /^xq\b/i.test(trimmed);
+    const q = trimmed.match(/^(?:x)?q(?:\[([^\]]+)\])?\s*:\s*(.*)$/i);
+    if (q) {
+      flush();
+      const timing = parseTiming(q[1]);
+      current = {
+        front: q[2] || '',
+        back: '',
+        side: 'front',
+        disabled,
+        group,
+        frontSeconds: timing?.front || 0,
+        backSeconds: timing?.back || 0,
+      };
+      continue;
+    }
+    const a = trimmed.match(/^a\s*:\s*(.*)$/i);
+    if (a && current) {
+      current.back = a[1] || '';
+      current.side = 'back';
+      continue;
+    }
+    const t = trimmed.match(/^t\s*:\s*(.*)$/i);
+    if (t && current) {
+      const timing = parseTiming(t[1]);
+      if (timing) {
+        current.frontSeconds = timing.front;
+        current.backSeconds = timing.back;
+      }
+      continue;
+    }
+    if (current && current.side === 'back') {
+      current.back = `${current.back}\n${line.replace(/^\s+/, '')}`.trim();
+    } else if (current) {
+      current.front = `${current.front}\n${line.replace(/^\s+/, '')}`.trim();
+    }
+  }
+  flush();
+  return cards;
+}
+
+async function findNotesProject() {
+  try {
+    const cached = localStorage.getItem(NOTES_PROJECT_KEY);
+    if (cached) return cached;
   } catch {}
-  return { base: raw, sameOrigin: false };
+  if (!pluginFetch) throw new Error('TickTick token missing');
+  const res = await pluginFetch('ticktick', {
+    url: 'https://api.ticktick.com/open/v1/project',
+    secretInjections: { header: { Authorization: 'Bearer {{api_token}}' } },
+  });
+  if (!res?.ok) throw new Error('TickTick token missing');
+  const projects = await res.json();
+  const notes = (Array.isArray(projects) ? projects : []).find((p) => {
+    const name = String(p.name || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '')
+      .trim();
+    return name === 'notes';
+  });
+  if (!notes?.id) throw new Error('No Notes list in TickTick');
+  try { localStorage.setItem(NOTES_PROJECT_KEY, notes.id); } catch {}
+  return notes.id;
+}
+
+async function loadNote(title) {
+  const projectId = await findNotesProject();
+  const res = await pluginFetch('ticktick', {
+    url: `https://api.ticktick.com/open/v1/project/${encodeURIComponent(projectId)}/data`,
+    secretInjections: { header: { Authorization: 'Bearer {{api_token}}' } },
+  });
+  if (!res?.ok) throw new Error(`TickTick ${res?.status || 'pull failed'}`);
+  const data = await res.json();
+  const tasks = data.tasks || data || [];
+  const want = String(title || 'Flashcards').trim().toLowerCase();
+  const note = (Array.isArray(tasks) ? tasks : []).find(
+    (t) => String(t.title || '').trim().toLowerCase() === want
+  );
+  if (!note) throw new Error(`Create a TickTick note titled "${title || 'Flashcards'}" in Notes`);
+  try { localStorage.setItem(NOTE_TASK_KEY, note.id); } catch {}
+  return String(note.content || '');
 }
 
 function Flashcards({ config = {}, style = {} }) {
   const {
     title = 'Flashcards',
+    noteTitle = 'Flashcards',
     groupFilter = '',
-    pollSeconds = 30,
+    pollSeconds = 60,
     defaultFrontSeconds = 5,
     defaultBackSeconds = 5,
     cardColor = '#fef08a',
@@ -88,79 +198,67 @@ function Flashcards({ config = {}, style = {} }) {
     fontSize = 1.1,
     showUpdated = true,
     labelSize = 11,
-    dataBase = '',
   } = config;
-
-  const { base, sameOrigin } = resolveBase(dataBase);
-  const groupsUrl = `${base}/groups/index.json`;
 
   const [sides, setSides] = useState([]);
   const [index, setIndex] = useState(0);
   const [error, setError] = useState(null);
   const [lastLoad, setLastLoad] = useState(null);
   const started = useRef(Date.now());
+  const cacheKey = `sides:${String(noteTitle || 'Flashcards').trim().toLowerCase()}`;
 
   const load = async () => {
     try {
-      const indexJson = await loadJson(groupsUrl, sameOrigin);
-      const names = Array.isArray(indexJson.groups) ? indexJson.groups : [];
+      const content = await loadNote(noteTitle);
+      const cards = parseCards(content, {
+        front: defaultFrontSeconds,
+        back: defaultBackSeconds,
+      });
       const wanted = String(groupFilter || '')
         .split(',')
-        .map((s) => s.trim())
+        .map((s) => s.trim().toLowerCase())
         .filter(Boolean);
-      const use = wanted.length ? names.filter((n) => wanted.includes(n)) : names;
+      const use = wanted.length
+        ? cards.filter((c) => wanted.includes(String(c.group || '').toLowerCase()))
+        : cards;
       const next = [];
-      for (const name of use) {
-        const cardUrl = `${base}/groups/${encodeURIComponent(name)}/cards.json`;
-        const data = await loadJson(cardUrl, sameOrigin);
-        const cards = Array.isArray(data.cards) ? data.cards : [];
-        const imgBase = `${base}/groups/${encodeURIComponent(name)}/`;
-        cards.forEach((c) => {
-          if (c && c.enabled === false) return;
-          const frontSec = Number(c.frontSeconds) || Number(defaultFrontSeconds) || 5;
-          const backSec = Number(c.backSeconds) || Number(defaultBackSeconds) || 5;
-          const pairColor = pastelFor(next.length / 2);
-          next.push({
-            side: 'front',
-            text: c.front || '',
-            image: c.frontImage ? imgBase + c.frontImage : '',
-            seconds: frontSec,
-            updated: c.updated || '',
-            group: name,
-            id: c.id,
-            color: pairColor,
-          });
-          next.push({
-            side: 'back',
-            text: c.back || '',
-            image: c.backImage ? imgBase + c.backImage : '',
-            seconds: backSec,
-            updated: c.updated || '',
-            group: name,
-            id: c.id,
-            color: pairColor,
-          });
+      use.forEach((c, i) => {
+        const color = pastelFor(i);
+        next.push({
+          side: 'front',
+          text: c.front,
+          seconds: c.frontSeconds,
+          group: c.group,
+          color,
         });
-      }
+        next.push({
+          side: 'back',
+          text: c.back,
+          seconds: c.backSeconds,
+          group: c.group,
+          color,
+        });
+      });
       setSides(next);
+      setIndex(0);
       setError(null);
       setLastLoad(new Date());
-      writeCache('sides', next);
+      writeCache(cacheKey, next);
     } catch (e) {
       setError(String(e.message || e));
-      const cached = readCache('sides');
+      const cached = readCache(cacheKey);
       if (cached && cached.length) setSides(cached);
     }
   };
 
   useEffect(() => {
-    const cached = readCache('sides');
+    const cached = readCache(cacheKey);
     if (cached && cached.length) setSides(cached);
     load();
     if (!pollSeconds) return;
-    const t = setInterval(load, Math.max(5, Number(pollSeconds)) * 1000);
+    const t = setInterval(load, Math.max(15, Number(pollSeconds)) * 1000);
     return () => clearInterval(t);
-  }, [groupsUrl, sameOrigin, groupFilter, pollSeconds]);
+  }, [noteTitle, groupFilter, pollSeconds, defaultFrontSeconds, defaultBackSeconds]);
 
   useEffect(() => {
     if (!sides.length) return;
@@ -199,7 +297,7 @@ function Flashcards({ config = {}, style = {} }) {
       )}
 
       {!current && !error && (
-        <div style={{ opacity: 0.65 }}>No cards. Add a group under groups/.</div>
+        <div style={{ opacity: 0.65 }}>No cards in the TickTick note.</div>
       )}
 
       {current && (
@@ -226,17 +324,10 @@ function Flashcards({ config = {}, style = {} }) {
           <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: Number(labelSize) || 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
             {current.side === 'front' ? 'FRONT' : 'BACK'}
           </div>
-          {current.image && (
-            <img
-              src={current.image}
-              alt=""
-              style={{ maxWidth: '100%', maxHeight: '45%', objectFit: 'contain', marginBottom: 10, borderRadius: 4 }}
-            />
-          )}
           <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{current.text}</div>
-          {showUpdated && current.side === 'front' && current.updated && (
+          {showUpdated && current.side === 'front' && current.group && (
             <div style={{ position: 'absolute', left: 10, bottom: 28, fontSize: 10, opacity: 0.55 }}>
-              {formatUpdated(current.updated)}
+              {current.group}
             </div>
           )}
           <div
@@ -291,4 +382,3 @@ export default function FlashcardsPrivacyGate(props: any) {
     </div>
   );
 }
-

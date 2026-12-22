@@ -4,41 +4,25 @@ Rotating question/answer flashcards for [Home Screens](https://homescreens.dev/)
 
 ## Data layout
 
-Groups are folders next to the plugin (or under a base path you set):
+Cards live in a TickTick note in the Notes list. Default title is `Flashcards`.
 
 ```
-groups/
-  index.json          # { "groups": ["spanish", "history"] }
-  spanish/
-    cards.json
-    images/
-      card1-front.jpg
-  history/
-    cards.json
-    images/
+# comments are ignored
+## Spanish
+
+Q: What is the capital of France?
+A: Paris
+
+Q[8/4]: Hola
+A: Hello
+
+xQ: this card is skipped
+A: nope
 ```
 
-`cards.json` shape:
+`Q:` then `A:` is one card. A blank line between cards is optional. Extra lines under a side are kept. `Q[front/back]:` or a `T: 5/8` line sets seconds. `xQ:` disables a card. `## Name` starts a group the module can filter.
 
-```json
-{
-  "cards": [
-    {
-      "id": "1",
-      "enabled": true,
-      "front": "What is the capital of France?",
-      "back": "Paris",
-      "frontImage": "images/card1-front.jpg",
-      "backImage": "",
-      "frontSeconds": 5,
-      "backSeconds": 5,
-      "updated": "2026-12-12T19:00:00.000Z"
-    }
-  ]
-}
-```
-
-Swap an image by replacing the file and keeping the same name. Edit the JSON directly if you want. The plugin polls and reloads.
+No images in this version.
 
 ## Install
 
