@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.6';
+const VERSION = '1.1.7';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -332,6 +332,41 @@ function Flashcards({ config = {}, style = {} }) {
               aria-hidden
               style={{
                 position: 'absolute',
+                inset: '-30%',
+                overflow: 'hidden',
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  width: '220%',
+                  transform: 'translate(-50%, -50%) rotate(-45deg)',
+                  fontFamily: '"Arial Black", "Arial Bold", Impact, sans-serif',
+                  fontWeight: 900,
+                  fontSize: `${2 / Math.max(0.75, contentScale(current.text))}em`,
+                  letterSpacing: '0.14em',
+                  lineHeight: 1.55,
+                  opacity: 0.07,
+                  color: 'inherit',
+                  textAlign: 'center',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {Array.from({ length: 14 }, (_, row) => (
+                  <div key={row}>{'ANSWER '.repeat(10)}</div>
+                ))}
+              </div>
+            </div>
+          )}
+          {current.side === 'back' && (
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
                 top: 0,
                 right: 0,
                 width: 56,
@@ -366,7 +401,7 @@ function Flashcards({ config = {}, style = {} }) {
           <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: Number(labelSize) || 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
             {current.side === 'front' ? 'FRONT' : ''}
           </div>
-          <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{current.text}</div>
+          <div style={{ position: 'relative', zIndex: 1, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{current.text}</div>
           {showUpdated && current.side === 'front' && current.group && (
             <div style={{ position: 'absolute', left: 10, bottom: 28, fontSize: 10, opacity: 0.55 }}>
               {current.group}
