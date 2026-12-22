@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -48,6 +48,11 @@ function writeCache(key, value) {
   } catch {}
 }
 
+// TickTick escapes markdown punctuation, so "(dog)" comes back as "\(dog\)".
+function unescapeTickTick(text) {
+  return String(text || '').replace(/\\([^\n\r])/g, '$1');
+}
+
 function parseTiming(raw) {
   const m = String(raw || '').match(/(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?))?/);
   if (!m) return null;
@@ -65,7 +70,7 @@ function parseTiming(raw) {
 export function parseCards(raw, defaults) {
   const frontDefault = Number(defaults?.front) || 5;
   const backDefault = Number(defaults?.back) || 5;
-  const lines = String(raw || '').replace(/\r/g, '').split('\n');
+  const lines = unescapeTickTick(raw).replace(/\r/g, '').split('\n');
   const cards = [];
   let group = '';
   let current = null;
