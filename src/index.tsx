@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { hostFrameStyle } from './host-style';
 
 const { pluginFetch } = (window as any).__HS_SDK__ || {};
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const CACHE_PREFIX = 'hs-flashcards:';
 const NOTES_PROJECT_KEY = 'hs-flashcards-notes-project-id';
 const NOTE_TASK_KEY = 'hs-flashcards-note-task-id';
@@ -239,6 +239,7 @@ function Flashcards({ config = {}, style = {} }) {
         next.push({
           side: 'back',
           text: c.back,
+          frontLine: String(c.front || '').split('\n').map((s) => s.trim()).find(Boolean) || '',
           seconds: c.backSeconds,
           group: c.group,
           color,
@@ -341,8 +342,29 @@ function Flashcards({ config = {}, style = {} }) {
               }}
             />
           )}
+          {current.side === 'back' && current.frontLine && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 8,
+                left: 12,
+                right: 44,
+                textAlign: 'left',
+                fontSize: 12,
+                fontWeight: 500,
+                lineHeight: 1.2,
+                opacity: 0.4,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                pointerEvents: 'none',
+              }}
+            >
+              {current.frontLine}
+            </div>
+          )}
           <div style={{ position: 'absolute', top: 8, left: 0, right: 0, fontSize: Number(labelSize) || 11, letterSpacing: 1.5, fontWeight: 700, opacity: 0.55 }}>
-            {current.side === 'front' ? 'FRONT' : 'BACK'}
+            {current.side === 'front' ? 'FRONT' : ''}
           </div>
           <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{current.text}</div>
           {showUpdated && current.side === 'front' && current.group && (
